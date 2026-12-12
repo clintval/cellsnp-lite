@@ -67,6 +67,7 @@ void gll_setting_print(FILE *fp, global_settings *gs, char *prefix) {
         //fprintf(fp, "%smax_flag = %d\n", prefix, gs->max_flag);
         fprintf(fp, "%srflag_filter = %d, rflag_require = %d\n", prefix, gs->rflag_filter, gs->rflag_require);
         fprintf(fp, "%smax_depth = %d, max_pileup = %d, no_orphan = %d\n", prefix, gs->max_depth, gs->max_pileup, gs->no_orphan);
+        fprintf(fp, "%spair_once = %d\n", prefix, gs->pair_once);
         fprintf(fp, "%scache_size = %d\n", prefix, gs->cache_size);
     }
 }
@@ -85,7 +86,7 @@ int csp_mplp_prepare(csp_mplp_t *mplp, global_settings *gs) {
         fprintf(stderr, "[E::%s] could not init map_sg_t structure.\n", __func__);
         return -1;
     }
-    if (use_umi(gs)) {
+    if (group_reads(gs)) {
         #if DEVELOP
             mplp->pl = jmempool_init(list_umiunit);
             if (NULL == mplp->pl) {
@@ -129,7 +130,7 @@ int csp_mplp_prepare(csp_mplp_t *mplp, global_settings *gs) {
             }
         }
         plp->idx = i;
-        if (use_umi(gs)) {
+        if (group_reads(gs)) {
             plp->hug = kh_init(umi_group);
             if (NULL == plp->hug) {
                 fprintf(stderr, "[E::%s] could not init map_ug_t structure.\n", __func__);
@@ -199,11 +200,18 @@ int csp_mplp_push(csp_pileup_t *pileup, csp_mplp_t *mplp, int sid, global_settin
         plp->is_touched = 1;
         mplp->touched[mplp->ntouched++] = plp->idx;
     }
-    if (use_umi(gs)) {
-        u = kh_get(umi_group, plp->hug, pileup->umi);
+    if (group_reads(gs)) {
+        /* Without UMIs, the mates of a pair share a read name, so the name and the input file stand in for the UMI. */
+        char name[16 + 256];
+        const char *key = pileup->umi;
+        if (! use_umi(gs)) {
+            snprintf(name, sizeof(name), "%d\t%s", pileup->fid, bam_get_qname(pileup->b));
+            key = name;
+        }
+        u = kh_get(umi_group, plp->hug, key);
         if (u == kh_end(plp->hug)) {
             s = jmempool_get(str, mplp->su);
-            *s = strdup(pileup->umi);
+            *s = strdup(key);
             u = kh_put(umi_group, plp->hug, *s, &r);
             if (r < 0)
                 return -2;
