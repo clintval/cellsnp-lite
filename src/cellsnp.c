@@ -117,7 +117,8 @@ static void print_usage(FILE *fp) {
     fprintf(fp, "  --minCOUNT INT       Minimum aggragated UMI or read count [%d]\n", CSP_MIN_COUNT);
     fprintf(fp, "  --minMAF FLOAT       Minimum minor allele frequency [%.2f]\n", CSP_MIN_MAF);
     fprintf(fp, "  --pairONCE           If use with UMItag None, count reads that share a name once per cell\n");
-    fprintf(fp, "                       or sample at a SNP, so overlapping mates count as one read pair.\n");
+    fprintf(fp, "                       or sample at a SNP, so overlapping mates count as one read pair. A read\n");
+    fprintf(fp, "                       with N at the SNP is skipped, so its mate's base call is counted.\n");
     fprintf(fp, "\n");
     fprintf(fp, "Read filtering:\n");
     fprintf(fp, "  --inclFLAG STR|INT   Required flags: skip reads with all mask bits unset [%s]\n", tmp_require);

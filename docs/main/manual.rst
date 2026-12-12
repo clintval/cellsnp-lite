@@ -369,8 +369,10 @@ Optional arguments
 
     Without UMIs every read counts, so when the two mates of a pair overlap
     a SNP, the pair is counted twice. With this option, the first mate read
-    at the SNP counts and its partner is skipped. Reads from different input
-    files never share a count.
+    at the SNP counts and its partner is skipped. A read with no base call
+    (``N``) at the SNP is skipped, so its mate's call is counted, and a pair
+    with ``N`` in both mates is not counted, even in ``OTH``. Reads from
+    different input files never share a count.
 
 ``-p, --nproc INT``
     Number of threads to use.
