@@ -311,7 +311,7 @@ int csp_mplp_set_sg(csp_mplp_t *p, char **s, const int n) {
         return -1;
     if (n > 0 && NULL == p->hsg_iter && NULL == (p->hsg_iter = (khiter_t*) malloc(sizeof(khiter_t) * n))) 
         return -1;
-    if (NULL == p->touched && NULL == (p->touched = (int*) malloc(sizeof(int) * n))) 
+    if (n > 0 && NULL == p->touched && NULL == (p->touched = (int*) malloc(sizeof(int) * n))) 
         return -1;
     for (i = 0; i < n; i++) {
         if (s[i]) { 
@@ -394,7 +394,8 @@ int csp_mplp_to_mtx(csp_mplp_t *mplp, jfile_t *fs_ad, jfile_t *fs_dp, jfile_t *f
     csp_plp_t *plp;
     int i, j;
     // untouched sample groups are all zero and never written; sort to keep the column order.
-    qsort(mplp->touched, mplp->ntouched, sizeof(int), cmp_int);
+    if (mplp->ntouched > 1)
+        qsort(mplp->touched, mplp->ntouched, sizeof(int), cmp_int);
     for (j = 0; j < mplp->ntouched; j++) {
         i = mplp->touched[j] + 1;
         plp = kh_val(mplp->hsg, mplp->hsg_iter[i - 1]);
